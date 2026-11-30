@@ -32,17 +32,17 @@ node practice-01/js/progress-input.js
 
 `hello.js` запущен и в Node.js, и в браузере.
 
-Студент: Михайлова София
-hello.js:8 Группа: ЭФБО-13-25
-hello.js:9 Практическая работа: 1
-hello.js:10 JavaScript успешно запущен
-hello.js:11 Тип document: object
+Студент: Михайлова София  
+hello.js:8 Группа: ЭФБО-13-25  
+hello.js:9 Практическая работа: 1  
+hello.js:10 JavaScript успешно запущен  
+hello.js:11 Тип document: object  
 
-Студент: Михайлова София
-Группа: ЭФБО-13-25
-Практическая работа: 1
-JavaScript успешно запущен
-Тип document: undefined
+Студент: Михайлова София  
+Группа: ЭФБО-13-25  
+Практическая работа: 1  
+JavaScript успешно запущен  
+Тип document: undefined  
 
 **Различие:** Node.js не создаёт HTML-страницу и не предоставляет DOM,
 поэтому `document` там отсутствует. В браузере `document` — объект страницы.
