@@ -6,7 +6,7 @@ on:
       - '.github/workflows/docker-smoke.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 defaults:
   run:
@@ -26,18 +26,34 @@ jobs:
         run: docker compose up --build --detach
       - name: Ожидание готовности
         run: |
-          for i in $(seq 1 30); do
+          for i in $(seq 1 40); do
             if curl -fsS http://127.0.0.1:5505/health/ready; then echo; break; fi
             sleep 2
           done
       - name: Активные контейнеры
-        run: docker ps
+        run: docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}' | tee /tmp/docker-ps.txt
       - name: Контейнеры compose
-        run: docker compose ps
-      - name: Ответ healthcheck внутри контейнера
-        run: docker compose exec -T api node -e "fetch('http://127.0.0.1:5505/health/ready').then(r=>r.text()).then(t=>console.log('ready →', t))"
-      - name: Структурированные логи API
-        run: docker compose logs api | tail -n 12
+        run: docker compose ps | tee /tmp/compose-ps.txt
+      - name: Ответ healthcheck и логи
+        run: |
+          docker compose exec -T api node -e "fetch('http://127.0.0.1:5505/health/ready').then(r=>r.text()).then(t=>console.log('ready →', t))" | tee /tmp/ready.txt
+          docker compose logs api | tail -n 8 | tee /tmp/api-logs.txt
+      - name: Скриншот вывода команд
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install --no-audit --no-fund puppeteer-core@24 >/dev/null 2>&1
+          node ../.github/workflows/render-shot.mjs
+      - name: Сохранить артефакты в репозиторий
+        run: |
+          mkdir -p ../ci-artifacts
+          cp /tmp/docker-ps.txt /tmp/compose-ps.txt /tmp/ready.txt /tmp/api-logs.txt ../ci-artifacts/
+          cp /tmp/docker-ps.png ../ci-artifacts/
+          cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ci-artifacts
+          git commit -m "Add CI artifacts: docker ps screenshot"
+          git push
       - name: Остановка
         if: always()
         run: docker compose down --volumes
