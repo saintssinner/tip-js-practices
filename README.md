@@ -4,42 +4,33 @@
 
 ## Автор
 
-Имя: Михайлова София
-Группа: ЭФБО-13-25
-## 4. Переключение статуса в браузере
+- Имя: Михайлова София
+- Группа: ЭФБО-13-25
+- Вариант: 7
 
-### Листинг 4. Обработчик переключения статуса
+## Что внутри
 
-```javascript
-function handleTaskListClick(event) {
-  if (!(event.target instanceof Element)) return;
+Сквозной проект — учебный список задач: от простых страниц на HTML/CSS и DOM до полноценного приложения на React, Express и PostgreSQL с тестами, линтером и подготовкой релиза.
 
-  const button = event.target.closest("button[data-action]");
-  if (!button || !elements.list.contains(button)) return;
+| Работа | Тема | Итог |
+|---|---|---|
+| [Практическая работа № 1](./practice-01/README.md) | Основы HTML и CSS | Статическая страница |
+| [Практическая работа № 2](./practice-02/README.md) | Основы JavaScript | Функции и структуры данных |
+| [Практическая работа № 3](./practice-03/README.md) | Модули и локальный сервер | Разделение кода по модулям |
+| [Практическая работа № 4](./practice-04/README.md) | DOM и события | Интерактивный интерфейс задач |
+| [Практическая работа № 5](./practice-05/README.md) | Работа с формами | Валидация формы |
+| [Практическая работа № 6](./practice-06/README.md) | Асинхронность | Загрузка данных через `fetch` |
+| [Практическая работа № 7](./practice-07/README.md) | Архитектура клиента | Слои домена и отображения |
+| [Практическая работа № 8](./practice-08/README.md) | React | Компоненты, хуки и клиент API |
+| [Практическая работа № 9](./practice-09/README.md) | HTTP API на Express | Чтение, фильтры и контракт ошибок |
+| [Практическая работа № 10](./practice-10/README.md) | Операции изменения данных | CRUD-контракт и связка с клиентом |
+| [Практическая работа № 11](./practice-11/README.md) | PostgreSQL | Схема, ограничения и SQL-запросы |
+| [Практическая работа № 12](./practice-12/README.md) | Подключение API к базе | Пул `pg`, параметризованные запросы |
+| [Практическая работа № 13](./practice-13/README.md) | Тестирование и качество | 44 теста, покрытие, lint и quality gate |
+| [Практическая работа № 14](./practice-14/README.md) | Релиз и демонстрация | Health, логи, shutdown, Docker и CI |
 
-  const action = button.dataset.action;
-  if (action !== "toggle" && action !== "delete") return;
+## Как запускать
 
-  const card = button.closest("[data-task-id]");
-  if (!card || !elements.list.contains(card)) return;
+У каждой работы своя папка и свой `README.md` с командами запуска и фактическими результатами проверок. Для работ на Node.js нужен Node.js 24, для ПР11–ПР14 — PostgreSQL 18. Отчёты по требованиям методичек содержат данные автора, вариант, команды, результаты тестов и ответы на контрольные вопросы.
 
-  const id = Number(card.dataset.taskId);
-  if (!Number.isSafeInteger(id) || id <= 0) return;
-
-  if (action === "toggle") {
-    const task = findTaskById(currentTasks, id);
-    const result = setTaskCompleted(currentTasks, id, !task.completed);
-    if (result.ok) {
-      currentTasks = result.tasks;
-      renderApp();
-    }
-  }
-}
-
-elements.list.addEventListener("click", handleTaskListClick);
-
-## Практические работы
-
-- [Практическая работа № 1](./practice-01/README.md)
-- [Практическая работа № 2](./practice-02/README.md)
-- [Практическая работа № 3](./practice-03/README.md)
+Релизная версия сквозного приложения собирается из ПР14: в `practice-14` лежат `Dockerfile`, `compose.yaml`, `CHANGELOG.md` и эксплуатационная памятка `docs/OPERATIONS.md`.
