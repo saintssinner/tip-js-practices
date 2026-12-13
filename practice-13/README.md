@@ -26,35 +26,35 @@
 
 ## Карта рисков
 
-| Риск | Уровень теста | Сценарий | Результат |
-|---|---|---|---|
-| Конфигурация принимает пустой `DATABASE_URL` или неверный порт | unit | `readConfig` с набором окружений: отсутствие, пробелы, `1023/65536/abc`, границы `1024/65535` | pass |
-| Порт принимает `01` или пробелы вокруг числа | unit | таблица значений порта | pass |
-| `ENABLE_DEBUG_RESET` включает reset при значении `1`/`yes` | unit | только `true`/`false`, иначе ошибка | pass |
-| Тело запроса — не JSON-объект (`null`, массив, строка) | unit | `validateTaskInput` по набору значений | pass |
-| POST без обязательных или с лишними полями проходит | unit | `details` по каждому имени | pass |
-| PATCH с `completed:false` теряет поле | unit + HTTP | `Object.hasOwn`, ответ с `completed: false` | pass |
-| Границы `title` (1 и 100), `priority`, `categoryId` | unit | 0/101 символ, `urgent`, `999`, `'2'` | pass |
-| Поиск `%`, `_`, `\` меняет смысл SQL | unit + DB | `escapeLikePattern`, `ESCAPE '\'`, `q` только в `values` | pass |
-| Номер параметра сдвигается при частичных фильтрах | unit | `$1..$4` в фиксированном порядке | pass |
-| Транзакционный reset не откатывается | unit | `scriptedPool`: ошибка на 4-й команде → `ROLLBACK`, `release()` один раз, исходная ошибка пробрасывается | pass |
-| Сломанный JSON отдаёт HTML или 500 | HTTP integration | 415, 400 `INVALID_JSON`, ответ `application/json` | pass |
-| `405` без `Allow`, `OPTIONS` без CORS | HTTP integration | заголовки `Allow`, `Access-Control-*`, 204 | pass |
-| SQLSTATE и `detail` утекают клиенту | HTTP integration | `23503`, `08006`, `42P01` — в теле нет кода и текста | pass |
-| PATCH сообщает успех после удаления между `requireTask` и UPDATE | HTTP integration | `updateTask` вернул `null` → 404 | pass |
-| DB-тест молчали «пропускается» без `DATABASE_URL` | DB | отсутствие URL → fail, а не skip | pass |
-| SQL и права проверяются только на фейке | DB integration | CRUD на реальной `tip_tasks_test`, seed восстанавливается в `finally` | pass |
+| Риск                                                             | Уровень теста    | Сценарий                                                                                                 | Результат |
+| ---------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- | --------- |
+| Конфигурация принимает пустой `DATABASE_URL` или неверный порт   | unit             | `readConfig` с набором окружений: отсутствие, пробелы, `1023/65536/abc`, границы `1024/65535`            | pass      |
+| Порт принимает `01` или пробелы вокруг числа                     | unit             | таблица значений порта                                                                                   | pass      |
+| `ENABLE_DEBUG_RESET` включает reset при значении `1`/`yes`       | unit             | только `true`/`false`, иначе ошибка                                                                      | pass      |
+| Тело запроса — не JSON-объект (`null`, массив, строка)           | unit             | `validateTaskInput` по набору значений                                                                   | pass      |
+| POST без обязательных или с лишними полями проходит              | unit             | `details` по каждому имени                                                                               | pass      |
+| PATCH с `completed:false` теряет поле                            | unit + HTTP      | `Object.hasOwn`, ответ с `completed: false`                                                              | pass      |
+| Границы `title` (1 и 100), `priority`, `categoryId`              | unit             | 0/101 символ, `urgent`, `999`, `'2'`                                                                     | pass      |
+| Поиск `%`, `_`, `\` меняет смысл SQL                             | unit + DB        | `escapeLikePattern`, `ESCAPE '\'`, `q` только в `values`                                                 | pass      |
+| Номер параметра сдвигается при частичных фильтрах                | unit             | `$1..$4` в фиксированном порядке                                                                         | pass      |
+| Транзакционный reset не откатывается                             | unit             | `scriptedPool`: ошибка на 4-й команде → `ROLLBACK`, `release()` один раз, исходная ошибка пробрасывается | pass      |
+| Сломанный JSON отдаёт HTML или 500                               | HTTP integration | 415, 400 `INVALID_JSON`, ответ `application/json`                                                        | pass      |
+| `405` без `Allow`, `OPTIONS` без CORS                            | HTTP integration | заголовки `Allow`, `Access-Control-*`, 204                                                               | pass      |
+| SQLSTATE и `detail` утекают клиенту                              | HTTP integration | `23503`, `08006`, `42P01` — в теле нет кода и текста                                                     | pass      |
+| PATCH сообщает успех после удаления между `requireTask` и UPDATE | HTTP integration | `updateTask` вернул `null` → 404                                                                         | pass      |
+| DB-тест молчали «пропускается» без `DATABASE_URL`                | DB               | отсутствие URL → fail, а не skip                                                                         | pass      |
+| SQL и права проверяются только на фейке                          | DB integration   | CRUD на реальной `tip_tasks_test`, seed восстанавливается в `finally`                                    | pass      |
 
 ## Реализованные тесты
 
-| Файл | Число тестов | Назначение |
-|---|---:|---|
-| `tests/unit/config.test.js` | 5 | окружение, порт, булев флаг, отсутствие секрета в сообщении |
-| `tests/unit/validation.test.js` | 11 | query, POST/PATCH, границы, `false`, неизвестная категория |
-| `tests/unit/query-builders.test.js` | 8 | экранирование, порядок параметров, отсутствие `q` в SQL, динамический UPDATE |
-| `tests/unit/store.test.js` | 9 | scripted pool, `null` на отсутствующую строку, COMMIT и ROLLBACK в reset |
-| `tests/integration/api.test.js` | 11 | HTTP-контракт, парсер тела, CORS/405, безопасные SQLSTATE, гонка, вариант 7 |
-| `tests/database/postgres.test.js` | 1 | сквозной CRUD на реальной базе |
+| Файл                                | Число тестов | Назначение                                                                   |
+| ----------------------------------- | -----------: | ---------------------------------------------------------------------------- |
+| `tests/unit/config.test.js`         |            5 | окружение, порт, булев флаг, отсутствие секрета в сообщении                  |
+| `tests/unit/validation.test.js`     |           11 | query, POST/PATCH, границы, `false`, неизвестная категория                   |
+| `tests/unit/query-builders.test.js` |            8 | экранирование, порядок параметров, отсутствие `q` в SQL, динамический UPDATE |
+| `tests/unit/store.test.js`          |            9 | scripted pool, `null` на отсутствующую строку, COMMIT и ROLLBACK в reset     |
+| `tests/integration/api.test.js`     |           11 | HTTP-контракт, парсер тела, CORS/405, безопасные SQLSTATE, гонка, вариант 7  |
+| `tests/database/postgres.test.js`   |            1 | сквозной CRUD на реальной базе                                               |
 
 Итого локально 44 теста (unit 33 + HTTP 11), DB-тест отдельно.
 
@@ -111,10 +111,10 @@ npm run test:coverage
 ```
 
 | Метрика | Порог | Фактическое значение |
-|---|---:|---:|
-| Строки | 85% | 95.55% |
-| Функции | 85% | 97.83% |
-| Ветви | 75% | 92.31% |
+| ------- | ----: | -------------------: |
+| Строки  |   85% |               95.55% |
+| Функции |   85% |               97.83% |
+| Ветви   |   75% |               92.31% |
 
 По файлам: `config.js`, `query-builders.js` и `task-resource.js` — 100% строк; `store.js` 97.96 / 94.12; `task-validation.js` 97.67 / 97.96; `validation.js` 82.09 / 84.62. Непокрытыми остались в основном защитные ветви `errors.js` (`res.headersSent`, редкие типы ошибок парсера) и часть длинной функции `parseFilters` (52–55). Это ветви, где ошибка уже после отправки ответа, либо редкие сочетания, которые сложно воспроизвести на HTTP-уровне без искусственных объектов `req`/`res`.
 
@@ -128,11 +128,11 @@ npm run lint
 npm run check:markers
 ```
 
-| Проверка | Результат |
-|---|---|
-| Prettier | `All matched files use Prettier code style!` |
-| ESLint 10.11.0 | без ошибок, код 0 |
-| only/skip/todo | `Маркеры only/skip/todo не найдены.` |
+| Проверка       | Результат                                    |
+| -------------- | -------------------------------------------- |
+| Prettier       | `All matched files use Prettier code style!` |
+| ESLint 10.11.0 | без ошибок, код 0                            |
+| only/skip/todo | `Маркеры only/skip/todo не найдены.`         |
 
 Исправленные нарушения: после написания тестов Prettier пометил 4 файла (`tests/unit/*.test.js` и `tests/integration/api.test.js`) из-за длинных строк и отступов. Выполнила `npm run format`, затем просмотрела `git diff`: изменилось только форматирование, логика и assert не тронуты. ESLint нарушений не нашёл, отключать правила не пришлось.
 
@@ -143,13 +143,13 @@ npm run quality
 npm run test:db
 ```
 
-| Команда | Результат |
-|---|---|
-| `quality` | код 0: format → lint → markers → coverage |
-| 44 локальных теста | 0 fail, 0 todo, 0 skip |
-| Длительность `test:coverage` | около 0.47 с |
-| `test:db` без `DATABASE_URL` | fail: «Для test:db требуется локальный DATABASE_URL» |
-| `test:db` с `.env` (база `tip_tasks_test`) | pass, seed восстановлен: 3 категории, 12 задач |
+| Команда                                    | Результат                                            |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `quality`                                  | код 0: format → lint → markers → coverage            |
+| 44 локальных теста                         | 0 fail, 0 todo, 0 skip                               |
+| Длительность `test:coverage`               | около 0.47 с                                         |
+| `test:db` без `DATABASE_URL`               | fail: «Для test:db требуется локальный DATABASE_URL» |
+| `test:db` с `.env` (база `tip_tasks_test`) | pass, seed восстановлен: 3 категории, 12 задач       |
 
 DB-тест в `quality` не входит: ему нужен секрет и внешний процесс. Он запускается отдельно и подтверждает только реальную интеграцию. Проверка после него через psql: `3|12`.
 
