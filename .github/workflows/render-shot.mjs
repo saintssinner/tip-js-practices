@@ -20,7 +20,7 @@ const table = [header, ...rows].map((line, index) => {
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   body { margin:0; background:#0C0C0C; }
   .term { display:inline-block; padding:18px 22px 20px; background:#0C0C0C; color:#CCCCCC;
-          font:15px/1.35 'DejaVu Sans Mono', 'Liberation Mono', monospace; }
+          font:15px/1.35 'DejaVu Sans Mono', 'Liberation Mono', monospace; white-space: pre-wrap; }
   .cmd { color:#3B78FF; }
   .head { color:#F2F2F2; font-weight:700; }
   .name { color:#16C60C; }
