@@ -1,0 +1,43 @@
+name: Docker smoke
+
+on:
+  push:
+    paths:
+      - '.github/workflows/docker-smoke.yml'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: practice-14
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: tip_pass_local
+      API_PORT: '5505'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Версии
+        run: docker --version && docker compose version
+      - name: Сборка и запуск стека
+        run: docker compose up --build --detach
+      - name: Ожидание готовности
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5505/health/ready; then echo; break; fi
+            sleep 2
+          done
+      - name: Активные контейнеры
+        run: docker ps
+      - name: Контейнеры compose
+        run: docker compose ps
+      - name: Ответ healthcheck внутри контейнера
+        run: docker compose exec -T api node -e "fetch('http://127.0.0.1:5505/health/ready').then(r=>r.text()).then(t=>console.log('ready →', t))"
+      - name: Структурированные логи API
+        run: docker compose logs api | tail -n 12
+      - name: Остановка
+        if: always()
+        run: docker compose down --volumes
