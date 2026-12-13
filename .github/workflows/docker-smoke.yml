@@ -2,8 +2,7 @@ name: Docker smoke
 
 on:
   push:
-    paths:
-      - '.github/workflows/docker-smoke.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
