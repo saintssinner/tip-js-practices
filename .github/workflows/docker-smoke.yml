@@ -43,7 +43,8 @@ jobs:
           mkdir -p /tmp/shot && cd /tmp/shot
           npm init -y >/dev/null 2>&1
           npm install --no-audit --no-fund puppeteer-core@24 >/dev/null 2>&1
-          node "$GITHUB_WORKSPACE/.github/workflows/render-shot.mjs"
+          cp "$GITHUB_WORKSPACE/.github/workflows/render-shot.mjs" /tmp/shot/render.mjs
+          cd /tmp/shot && node render.mjs
       - name: Сохранить артефакты в репозиторий
         run: |
           mkdir -p ../ci-artifacts

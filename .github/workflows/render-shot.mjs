@@ -34,7 +34,7 @@ writeFileSync('/tmp/shot.html', html);
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
-  headless: 'new',
+  headless: true,
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--force-device-scale-factor=2'],
 });
 const page = await browser.newPage();
