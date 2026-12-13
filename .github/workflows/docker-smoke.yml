@@ -40,9 +40,10 @@ jobs:
           docker compose logs api | tail -n 8 | tee /tmp/api-logs.txt
       - name: Скриншот вывода команд
         run: |
+          mkdir -p /tmp/shot && cd /tmp/shot
           npm init -y >/dev/null 2>&1
           npm install --no-audit --no-fund puppeteer-core@24 >/dev/null 2>&1
-          node ../.github/workflows/render-shot.mjs
+          node "$GITHUB_WORKSPACE/.github/workflows/render-shot.mjs"
       - name: Сохранить артефакты в репозиторий
         run: |
           mkdir -p ../ci-artifacts
