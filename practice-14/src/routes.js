@@ -9,14 +9,30 @@ async function categoryIds(store) {
   return new Set((await store.listCategories()).map((category) => category.id));
 }
 
-export function createRouter(store, { enableDebugReset = false } = {}) {
+export function createRouter(
+  store,
+  { enableDebugReset = false, releaseVersion = '0.0.0-local' } = {},
+) {
   const router = Router({ caseSensitive: true });
 
   router.get('/health', async (req, res) => {
     if (!(await store.ping())) {
       throw new Error('Некорректный ответ проверки БД.');
     }
-    res.json({ data: { status: 'ok', database: 'connected' } });
+    // Метрики процесса нужны внешним системам оркестрации и мониторинга.
+    const memory = process.memoryUsage();
+    res.json({
+      data: {
+        status: 'ok',
+        database: 'connected',
+        version: releaseVersion,
+        uptimeSeconds: Math.round(process.uptime()),
+        memory: {
+          rssMb: Math.round((memory.rss / 1024 / 1024) * 10) / 10,
+          heapUsedMb: Math.round((memory.heapUsed / 1024 / 1024) * 10) / 10,
+        },
+      },
+    });
   });
 
   router.get('/categories', async (req, res) => {
