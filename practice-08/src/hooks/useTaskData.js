@@ -29,6 +29,8 @@ export function useTaskData({ api, filters }) {
     const controller = new AbortController();
     setStatus('loading');
     setError(null);
+    // Временный лог для КР3-2: фиксирует первое состояние загрузки.
+    console.log('[useTaskData] старт загрузки: isLoading =', true, ', tasks.length =', 0);
 
     async function load() {
       try {
@@ -39,6 +41,7 @@ export function useTaskData({ api, filters }) {
         if (!active) return;
         setSnapshot(next);
         setStatus('ready');
+        console.log('[useTaskData] данные получены: isLoading =', false, ', tasks.length =', next.tasks.length);
       } catch (loadError) {
         if (!active || controller.signal.aborted) return;
         setError(loadError);
